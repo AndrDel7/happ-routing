@@ -21,10 +21,11 @@ jobs:
         run: |
           python3 - <<'PY'
           import base64, hashlib, json, pathlib, time, urllib.request
-          base = 'https://github.com/1andrevich/Re-filter-lists/releases/latest/download/'
+          geoip_url = 'https://github.com/1andrevich/Re-filter-lists/releases/latest/download/geoip.dat'
+          geosite_url = 'https://github.com/itdoginfo/allow-domains/releases/latest/download/geosite.dat'
           hashes = {}
-          for name in ('geoip.dat', 'geosite.dat'):
-              request = urllib.request.Request(base + name, headers={'User-Agent': 'happ-routing-refresh'})
+          for name, url in [('geoip.dat', geoip_url), ('geosite.dat', geosite_url)]:
+              request = urllib.request.Request(url, headers={'User-Agent': 'happ-routing-refresh'})
               with urllib.request.urlopen(request, timeout=90) as response:
                   data = response.read(32 * 1024 * 1024 + 1)
               if not 100 < len(data) <= 32 * 1024 * 1024 or data.lstrip().startswith((b'<', b'{')):
@@ -40,16 +41,16 @@ jobs:
               'DomesticDNSType': 'DoH',
               'DomesticDNSDomain': 'https://common.dot.dns.yandex.net/dns-query',
               'DomesticDNSIP': '77.88.8.8',
-              'Geoipurl': base + 'geoip.dat',
-              'Geositeurl': base + 'geosite.dat',
+              'Geoipurl': geoip_url,
+              'Geositeurl': geosite_url,
               'DnsHosts': {'cloudflare-dns.com': '1.1.1.1', 'common.dot.dns.yandex.net': '77.88.8.8'},
               'DirectSites': [],
               'DirectIp': ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '169.254.0.0/16', '127.0.0.0/8', '::1/128', 'fc00::/7', 'fe80::/10'],
-              'ProxySites': ['geosite:refilter'],
-              'ProxyIp': ['geoip:refilter'],
+              'ProxySites': ['geosite:russia-inside'],
+              'ProxyIp': [],
               'BlockSites': [],
               'BlockIp': [],
-              'DomainStrategy': 'IPOnDemand',
+              'DomainStrategy': 'AsIs',
               'FakeDNS': 'false'
           }
           path = pathlib.Path('profile.json')
@@ -73,5 +74,5 @@ jobs:
           if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Refresh Refilter routing profile'
+          git commit -m 'Refresh ITDog routing profile'
           git push
