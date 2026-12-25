@@ -9,7 +9,7 @@
   "DomesticDNSDomain": "https://common.dot.dns.yandex.net/dns-query",
   "DomesticDNSIP": "77.88.8.8",
   "Geoipurl": "https://github.com/1andrevich/Re-filter-lists/releases/latest/download/geoip.dat",
-  "Geositeurl": "https://github.com/1andrevich/Re-filter-lists/releases/latest/download/geosite.dat",
+  "Geositeurl": "https://github.com/itdoginfo/allow-domains/releases/latest/download/geosite.dat",
   "DnsHosts": {
     "cloudflare-dns.com": "1.1.1.1",
     "common.dot.dns.yandex.net": "77.88.8.8"
@@ -26,14 +26,12 @@
     "fe80::/10"
   ],
   "ProxySites": [
-    "geosite:refilter"
+    "geosite:russia-inside"
   ],
-  "ProxyIp": [
-    "geoip:refilter"
-  ],
+  "ProxyIp": [],
   "BlockSites": [],
   "BlockIp": [],
-  "DomainStrategy": "IPOnDemand",
+  "DomainStrategy": "AsIs",
   "FakeDNS": "false",
-  "LastUpdated": "1795696378"
+  "LastUpdated": "1798188139"
 }
