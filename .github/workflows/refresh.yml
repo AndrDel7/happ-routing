@@ -20,7 +20,7 @@ jobs:
         shell: bash
         run: |
           python3 - <<'PY'
-          import base64, hashlib, json, pathlib, time, urllib.request
+          import base64, hashlib, ipaddress, json, pathlib, time, urllib.request
           geoip_url = 'https://github.com/1andrevich/Re-filter-lists/releases/latest/download/geoip.dat'
           geosite_url = 'https://github.com/itdoginfo/allow-domains/releases/latest/download/geosite.dat'
           hashes = {}
@@ -31,6 +31,23 @@ jobs:
               if not 100 < len(data) <= 32 * 1024 * 1024 or data.lstrip().startswith((b'<', b'{')):
                   raise RuntimeError('Invalid upstream database: ' + name)
               hashes[name] = hashlib.sha256(data).hexdigest()
+          telegram_url = 'https://core.telegram.org/resources/cidr.txt'
+          request = urllib.request.Request(telegram_url, headers={'User-Agent': 'happ-routing-refresh'})
+          with urllib.request.urlopen(request, timeout=30) as response:
+              cidr_data = response.read(65537)
+          if len(cidr_data) > 65536:
+              raise RuntimeError('Telegram CIDR response exceeds the expected size')
+          networks = {
+              ipaddress.ip_network(line)
+              for line in cidr_data.decode('ascii').splitlines() if line.strip()
+          }
+          if {network.version for network in networks} != {4, 6}:
+              raise RuntimeError('Expected Telegram ranges for both IPv4 and IPv6')
+          telegram_cidrs = [
+              str(network) for network in sorted(
+                  networks, key=lambda network: (network.version, network.network_address, network.prefixlen)
+              )
+          ]
           profile = {
               'Name': 'AndrDel Refilter',
               'GlobalProxy': 'false',
@@ -47,7 +64,7 @@ jobs:
               'DirectSites': [],
               'DirectIp': ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '169.254.0.0/16', '127.0.0.0/8', '::1/128', 'fc00::/7', 'fe80::/10'],
               'ProxySites': ['geosite:russia-inside', 'geosite:telegram'],
-              'ProxyIp': [],
+              'ProxyIp': telegram_cidrs,
               'BlockSites': [],
               'BlockIp': [],
               'DomainStrategy': 'AsIs',
