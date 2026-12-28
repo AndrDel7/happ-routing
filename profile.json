@@ -26,12 +26,13 @@
     "fe80::/10"
   ],
   "ProxySites": [
-    "geosite:russia-inside"
+    "geosite:russia-inside",
+    "geosite:telegram"
   ],
   "ProxyIp": [],
   "BlockSites": [],
   "BlockIp": [],
   "DomainStrategy": "AsIs",
   "FakeDNS": "false",
-  "LastUpdated": "1798188139"
+  "LastUpdated": "1798461124"
 }
